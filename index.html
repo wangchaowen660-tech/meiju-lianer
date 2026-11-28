@@ -3,480 +3,280 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>极速词块闯关</title>
+<title>测测你的吸金人格</title>
 <style>
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-    body { font-family: -apple-system, sans-serif; background: #1a202c; color: #fff; height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
-    .top-bar { padding: 20px; display: flex; justify-content: space-between; align-items: center; font-size: 16px; font-weight: bold; }
-    .score { color: #f6e05e; }
-    .level { color: #63b3ed; }
-    .timer-bg { width: 100%; height: 6px; background: #2d3748; }
-    .timer-fill { height: 100%; background: #48bb78; width: 100%; transition: width 0.1s linear; }
+    body { 
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; 
+        background: #0f0c29; background: linear-gradient(to right, #24243e, #302b63, #0f0c29);
+        color: #fff; min-height: 100vh; display: flex; flex-direction: column; align-items: center; overflow-x: hidden;
+    }
+    .container { width: 100%; max-width: 480px; padding: 30px 20px; display: flex; flex-direction: column; flex: 1; }
     
-    .game-area { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 20px; text-align: center; }
-    .question-cn { font-size: 32px; font-weight: 800; margin-bottom: 15px; line-height: 1.4; color: #e2e8f0; }
-    
-    .hint-section { height: 60px; display: flex; flex-direction: column; justify-content: center; align-items: center; margin-bottom: 10px; }
-    .hint-btn { padding: 8px 16px; border-radius: 20px; background: rgba(237, 137, 54, 0.2); border: 1px solid #ed8936; color: #ed8936; font-size: 14px; font-weight: bold; transition: all 0.2s; }
-    .hint-btn:active { transform: scale(0.95); }
-    .hint-btn.disabled { opacity: 0.3; pointer-events: none; }
-    .hint-text { display: none; font-size: 20px; font-weight: bold; color: #f6e05e; letter-spacing: 2px; background: rgba(0,0,0,0.3); padding: 5px 15px; border-radius: 8px; }
+    /* 页面切换控制 */
+    .screen { display: none; flex-direction: column; flex: 1; animation: fadeIn 0.5s ease; }
+    .screen.active { display: flex; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
 
-    .options { width: 100%; display: flex; flex-direction: column; gap: 12px; }
-    .option-btn { width: 100%; padding: 18px; border-radius: 16px; border: 2px solid #4a5568; background: #2d3748; color: #fff; font-size: 18px; font-weight: bold; transition: all 0.1s; }
-    .option-btn:active { transform: scale(0.97); }
-    .option-btn.correct { background: #48bb78; border-color: #48bb78; }
-    .option-btn.wrong { background: #f56565; border-color: #f56565; }
+    /* 开始页 */
+    .start-title { font-size: 36px; font-weight: 900; text-align: center; line-height: 1.3; margin-top: 50px; margin-bottom: 15px; background: linear-gradient(to right, #f6e05e, #ed8936); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .start-sub { text-align: center; color: #a0aec0; font-size: 16px; margin-bottom: 40px; line-height: 1.6; }
+    .start-img { text-align: center; font-size: 80px; margin-bottom: 30px; filter: drop-shadow(0 0 20px rgba(246, 224, 94, 0.4)); }
     
-    .combo { position: absolute; top: 30%; font-size: 40px; font-weight: 900; color: #f6e05e; opacity: 0; pointer-events: none; transform: scale(0.5); transition: all 0.3s; text-shadow: 0 4px 12px rgba(0,0,0,0.5); z-index: 5;}
-    .combo.show { opacity: 1; transform: scale(1.2) translateY(-20px); }
+    /* 按钮 */
+    .btn-main { width: 100%; padding: 18px; border-radius: 30px; background: linear-gradient(135deg, #f6e05e, #f97316); color: #0f0c29; font-size: 20px; font-weight: bold; border: none; box-shadow: 0 8px 25px rgba(249, 115, 22, 0.4); transition: all 0.2s; cursor: pointer; margin-top: auto; }
+    .btn-main:active { transform: scale(0.96); }
+
+    /* 答题页 */
+    .progress-bar { width: 100%; height: 6px; background: rgba(255,255,255,0.1); border-radius: 10px; margin-bottom: 40px; overflow: hidden; }
+    .progress-inner { height: 100%; background: #f6e05e; width: 20%; transition: width 0.3s ease; }
+    .question-title { font-size: 24px; font-weight: bold; line-height: 1.5; margin-bottom: 40px; }
+    .options { display: flex; flex-direction: column; gap: 15px; }
+    .option-btn { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.2); padding: 20px; border-radius: 16px; font-size: 16px; color: #e2e8f0; text-align: left; line-height: 1.5; transition: all 0.2s; cursor: pointer; }
+    .option-btn:active { background: rgba(246, 224, 94, 0.2); border-color: #f6e05e; color: #fff; }
+
+    /* 加载页 */
+    .loading-box { display: flex; flex-direction: column; align-items: center; justify-content: center; flex: 1; text-align: center; }
+    .spinner { width: 60px; height: 60px; border: 4px solid rgba(246, 224, 94, 0.2); border-top-color: #f6e05e; border-radius: 50%; animation: spin 1s linear infinite; margin-bottom: 30px; }
+    @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    .loading-text { font-size: 18px; color: #cbd5e1; font-weight: bold; line-height: 1.8; }
+
+    /* 结果页 */
+    .result-card { background: #fff; border-radius: 24px; padding: 30px 25px; color: #333; text-align: center; box-shadow: 0 20px 40px rgba(0,0,0,0.4); position: relative; margin-bottom: 20px; }
+    .result-tag { position: absolute; top: -15px; left: 50%; transform: translateX(-50%); background: linear-gradient(135deg, #f6e05e, #f97316); color: #0f0c29; font-size: 14px; font-weight: 900; padding: 6px 20px; border-radius: 20px; white-space: nowrap; box-shadow: 0 4px 10px rgba(249,115,22,0.3); }
+    .result-title { font-size: 28px; font-weight: 900; margin-top: 10px; margin-bottom: 5px; color: #0f0c29; }
+    .result-desc { font-size: 15px; color: #64748b; line-height: 1.6; margin-bottom: 20px; }
     
-    .overlay { position: absolute; inset: 0; background: rgba(26,32,44,0.95); display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 20px; z-index: 10; text-align: center; backdrop-filter: blur(5px); }
-    .overlay.hidden { display: none; }
-    .overlay h1 { font-size: 32px; margin-bottom: 10px; color: #f6e05e; }
-    .overlay p { font-size: 16px; color: #a0aec0; margin-bottom: 30px; line-height: 1.6; }
-    .btn-main { width: 100%; max-width: 300px; padding: 18px; border-radius: 30px; background: linear-gradient(135deg, #e94560, #f97316); color: #fff; font-size: 20px; font-weight: bold; border: none; box-shadow: 0 8px 20px rgba(233,69,96,0.4); }
-    .btn-main:active { transform: scale(0.95); }
-    
-    /* 付费墙 */
-    .paywall-box { background: #fff; border-radius: 20px; padding: 25px 20px; color: #333; width: 100%; max-width: 320px; }
-    .paywall-box h2 { color: #0f172a; margin-bottom: 5px; font-size: 22px; }
-    .price-tag { background: linear-gradient(135deg, #fff1f3, #fffbeb); border: 2px dashed #fecdd3; border-radius: 12px; padding: 12px; display: inline-block; color: #e94560; margin: 10px 0 15px 0; box-shadow: 0 4px 10px rgba(233,69,96,0.1); }
-    .price-tag span { font-size: 18px; font-weight: bold; }
-    .price-tag strong { font-size: 38px; font-weight: 900; letter-spacing: -1px; }
-    .price-tag small { display: block; font-size: 12px; color: #b8730a; margin-top: 2px; font-weight: bold; }
-    
-    .wechat-card { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px; margin-bottom: 15px; }
-    .wechat-card span { display: block; font-size: 12px; color: #64748b; margin-bottom: 5px; }
-    .wechat-card strong { font-size: 20px; color: #0f172a; user-select: all; letter-spacing: 1px; }
-    
-    .input-box { width:100%; padding:14px; border:2px solid #e2e8f0; border-radius:10px; margin-bottom:15px; font-size:16px; text-align:center; outline:none; font-weight:bold; }
+    /* 锁定的深度解析 */
+    .locked-content { background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 16px; padding: 20px; text-align: left; position: relative; overflow: hidden; }
+    .locked-title { font-size: 16px; font-weight: bold; color: #0f0c29; margin-bottom: 10px; display: flex; align-items: center; gap: 5px; }
+    .locked-text { font-size: 14px; color: #94a3b8; line-height: 1.8; }
+    /* 打马赛克效果 */
+    .blur-mask { position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(248, 250, 252, 0) 0%, rgba(248, 250, 252, 1) 80%); display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding-bottom: 20px; }
+    .lock-icon { font-size: 30px; margin-bottom: 10px; }
+    .unlock-btn { background: #e94560; color: #fff; border: none; padding: 12px 25px; border-radius: 20px; font-size: 15px; font-weight: bold; box-shadow: 0 4px 15px rgba(233, 69, 96, 0.4); cursor: pointer; animation: pulse 2s infinite; }
+    @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+
+    /* 支付弹窗 */
+    .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 100; align-items: center; justify-content: center; padding: 20px; backdrop-filter: blur(5px); }
+    .modal.active { display: flex; }
+    .modal-box { background: #fff; border-radius: 20px; padding: 25px 20px; width: 100%; max-width: 320px; text-align: center; color: #333; animation: popIn 0.3s; }
+    @keyframes popIn { from { transform: scale(0.9); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    .modal-title { font-size: 20px; font-weight: 900; color: #e94560; margin-bottom: 10px; }
+    .price-text { font-size: 14px; color: #64748b; margin-bottom: 15px; }
+    .price-text strong { font-size: 24px; color: #0f0c29; }
+    .wechat-box { background: #fff1f3; border: 1px solid #fecdd3; padding: 12px; border-radius: 10px; font-size: 18px; font-weight: bold; color: #e94560; margin-bottom: 15px; user-select: all; }
+    .input-box { width: 100%; padding: 14px; border: 2px solid #e2e8f0; border-radius: 10px; font-size: 16px; text-align: center; outline: none; margin-bottom: 15px; font-weight: bold; }
     .input-box:focus { border-color: #e94560; }
+    .modal-btn { width: 100%; padding: 14px; border-radius: 10px; background: #0f0c29; color: #fff; font-size: 16px; font-weight: bold; border: none; cursor: pointer; }
 </style>
 </head>
 <body>
 
-    <div class="top-bar">
-        <div class="level" id="ui-level">第 1 关</div>
-        <div class="score" id="ui-score">0 分</div>
+<div class="container">
+    
+    <!-- 首页 -->
+    <div class="screen active" id="screen-start">
+        <div class="start-img">💸</div>
+        <div class="start-title">测测你的<br>2024吸金人格</div>
+        <div class="start-sub">你的潜意识里藏着怎样的财富密码？<br>5道题，看透你的搞钱基因</div>
+        <button class="btn-main" onclick="startQuiz()">开始测试</button>
     </div>
-    <div class="timer-bg"><div class="timer-fill" id="ui-timer"></div></div>
 
-    <div class="game-area">
-        <div class="combo" id="ui-combo">Perfect!</div>
-        <div class="question-cn" id="ui-question">点击开始游戏</div>
+    <!-- 答题页 -->
+    <div class="screen" id="screen-quiz">
+        <div class="progress-bar"><div class="progress-inner" id="progress"></div></div>
+        <div class="question-title" id="q-title">题目加载中...</div>
+        <div class="options" id="q-options"></div>
+    </div>
+
+    <!-- 加载页 -->
+    <div class="screen" id="screen-loading">
+        <div class="loading-box">
+            <div class="spinner"></div>
+            <div class="loading-text" id="loading-text">正在接入财富大数据...<br>分析你的搞钱基因</div>
+        </div>
+    </div>
+
+    <!-- 结果页 -->
+    <div class="screen" id="screen-result">
+        <div class="result-card">
+            <div class="result-tag">你的专属吸金人格</div>
+            <div class="result-title" id="res-title">猎豹型</div>
+            <div class="result-desc" id="res-desc">敏锐、果断，擅长捕捉转瞬即逝的机会。</div>
+            
+            <div class="locked-content">
+                <div class="locked-title">🔒 你的专属财富密码及避坑指南</div>
+                <div class="locked-text">
+                    1. 你的2024年核心搞钱方向是...<br>
+                    2. 隐藏在你身边的最大财富贵人...<br>
+                    3. 千万要注意的漏财坏习惯...
+                </div>
+                <div class="blur-mask">
+                    <div class="lock-icon">🔒</div>
+                    <button class="unlock-btn" onclick="openPay()">支付 9.9 元解锁深度解析</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- 付费弹窗 -->
+<div class="modal" id="pay-modal">
+    <div class="modal-box">
+        <div class="modal-title">解锁深度财富报告</div>
+        <div class="price-text">原价 ¥99，限时特惠 <strong>¥9.9</strong></div>
+        <div class="wechat-box">king13142786</div>
+        <div style="font-size:12px; color:#64748b; margin-bottom:10px;">请添加微信转账，备注“搞钱”</div>
+        <input type="text" id="code-input" class="input-box" placeholder="输入收到的解锁码">
+        <button class="modal-btn" onclick="checkCode()">立即解锁</button>
+        <button style="background:none; border:none; color:#94a3b8; margin-top:15px; font-size:14px;" onclick="closePay()">以后再说</button>
+    </div>
+</div>
+
+<script>
+    // ================= 题库与结果配置 =================
+    const questions = [
+        {
+            q: "1. 如果突然得到一笔意外之财，你会怎么做？",
+            a: "立刻买下心仪已久的贵重物品，先爽了再说",
+            b: "存起来，或者买入稳健的理财产品"
+        },
+        {
+            q: "2. 微信群里有大佬发了大额红包，你第一反应是？",
+            a: "赶紧抢，哪怕几毛钱也是钱",
+            b: "算了，懒得点，或者是觉得无所谓"
+        },
+        {
+            q: "3. 遇到工作/生活上的难题，你更倾向于？",
+            a: "自己死磕，不到万不得已不麻烦别人",
+            b: "立刻找有经验的朋友请教，或者花钱买服务"
+        },
+        {
+            q: "4. 朋友邀请你参加一个需要200元门票的线下沙龙，你会？",
+            a: "直接拒绝，不如在家躺着看电影",
+            b: "只要觉得能认识有价值的人，直接付费报名"
+        },
+        {
+            q: "5. 你更看重哪种赚钱方式？",
+            a: "细水长流的稳定收入，不想担惊受怕",
+            b: "风险高但回报大的一次性爆发"
+        }
+    ];
+
+    const results = {
+        A: { title: "🐆 猎豹型吸金人格", desc: "敏锐、果断，极具攻击性。你对金钱的嗅觉异于常人，一旦瞄准目标就会迅速出击。你容易赚到快钱，但也容易因为冲动消费而漏财。", code: "VIP888" },
+        B: { title: "🦉 猫头鹰型吸金人格", desc: "冷静、理性，喜欢深思熟虑。你绝对不会把鸡蛋放在同一个篮子里，你的财富是靠着稳健和复利一点点累积起来的。", code: "VIP888" },
+        C: { title: "🦚 孔雀型吸金人格", desc: "魅力四射，人脉就是你的财富密码。你非常擅长社交，总能通过三言两语拿到别人拿不到的资源。对你来说，搞钱就是搞定人。", code: "VIP888" },
+        D: { title: "🐂 老黄牛型吸金人格", desc: "踏实、靠谱，闷声发大财的典型代表。你不喜欢画大饼，更看重实际的收益。只要认准了一条赛道，你会比任何人都走得远。", code: "VIP888" }
+    };
+
+    let currentQ = 0;
+    let scoreA = 0;
+
+    // ================= 页面切换逻辑 =================
+    function showScreen(id) {
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+    }
+
+    function startQuiz() {
+        showScreen('screen-quiz');
+        renderQuestion();
+    }
+
+    function renderQuestion() {
+        // 更新进度条
+        document.getElementById('progress').style.width = ((currentQ + 1) / questions.length) * 100 + '%';
         
-        <div class="hint-section">
-            <button id="hint-btn" class="hint-btn" onclick="showHint()">💡 听音提示 (得分减半)</button>
-            <div id="hint-text" class="hint-text"></div>
-        </div>
+        const qData = questions[currentQ];
+        document.getElementById('q-title').textContent = qData.q;
+        
+        const optBox = document.getElementById('q-options');
+        optBox.innerHTML = '';
+        
+        // 选项 A
+        const btnA = document.createElement('button');
+        btnA.className = 'option-btn';
+        btnA.textContent = 'A. ' + qData.a;
+        btnA.onclick = () => selectOption('A');
+        optBox.appendChild(btnA);
+        
+        // 选项 B
+        const btnB = document.createElement('button');
+        btnB.className = 'option-btn';
+        btnB.textContent = 'B. ' + qData.b;
+        btnB.onclick = () => selectOption('B');
+        optBox.appendChild(btnB);
+    }
 
-        <div class="options" id="ui-options"></div>
-    </div>
+    function selectOption(choice) {
+        if (choice === 'A') scoreA++;
+        currentQ++;
+        
+        if (currentQ < questions.length) {
+            renderQuestion();
+        } else {
+            // 答题结束，进入假装分析阶段
+            showScreen('screen-loading');
+            simulateAnalysis();
+        }
+    }
 
-    <div class="overlay" id="start-screen">
-        <h1>⚡️ 极速词块</h1>
-        <p>短句与单词交替出现。<br>遇到不会的？点击提示听发音！</p>
-        <button class="btn-main" onclick="startGame()">开始闯关</button>
-    </div>
-
-    <div class="overlay hidden" id="gameover-screen">
-        <h1>游戏结束</h1>
-        <p>你的最终得分：<span id="final-score" style="color:#f6e05e; font-size:24px;">0</span> 分</p>
-        <button class="btn-main" onclick="restartGame()">再来一次</button>
-    </div>
-
-    <!-- 付费墙（升级后的文案） -->
-    <div class="overlay hidden" id="paywall-screen">
-        <div class="paywall-box">
-            <h2>🎉 突破 60 分！</h2>
-            <p style="font-size:14px; color:#64748b;">你的语感非常棒！仅需支付：</p>
-            
-            <div class="price-tag">
-                <span>¥</span><strong>9.9</strong>
-                <small>解锁 1000+ 全新题库</small>
-            </div>
-
-            <p style="font-size:13px; color:#64748b; margin-bottom:10px;">请添加开发团队微信转账，备注“英语”</p>
-            
-            <div class="wechat-card">
-                <span>👇 长按复制团队微信号 👇</span>
-                <strong>king13142786</strong>
-            </div>
-
-            <!-- 新增：复制口令功能 -->
-            <p style="font-size:13px; color:#64748b; margin-bottom:8px;">付款后，请复制口令发给开发团队：</p>
-            <button class="btn-main" onclick="copyCommand()" style="font-size:15px; padding:12px; margin-bottom:15px; background:#4299e1; box-shadow: 0 4px 10px rgba(66,153,225,0.3);">📋 复制口令发给开发团队</button>
-            
-            <!-- 系统生成提示语 -->
-            <div style="font-size:12.5px; color:#e94560; margin-bottom:15px; font-weight:bold; background:#fff1f3; padding:8px; border-radius:8px;">
-                ⏳ 请稍后，系统生成解锁码第一时间为您解锁
-            </div>
-
-            <input type="text" id="code-input" class="input-box" placeholder="在此输入收到的解锁码">
-            <button class="btn-main" onclick="checkCode()" style="font-size:18px; padding:14px;">立即解锁并继续</button>
-        </div>
-    </div>
-
-    <script>
-        // ================= 核心题库 =================
-        const rawSentences = [
-            ["我想点这个", "I'd like to order this"],["我不知道去哪", "I have no idea where to go"],["你能帮我一下吗", "Can you help me with this"],
-            ["你是什么意思", "What do you mean"],["我该去哪里", "Where should I visit"],["现在几点了", "What time is it now"],
-            ["请再说一遍", "Could you say that again"],["我马上就到", "I'll be there soon"],["我想预订房间", "I'd like to book a room"],
-            ["这个多少钱", "How much does it cost"],["我不明白", "I don't understand"],["随便看看", "I'm just looking, thanks"],
-            ["很高兴认识你", "Nice to meet you"],["祝你有美好的一天", "Have a nice day"],["好久不见", "Long time no see"],
-            ["你最近怎么样", "How have you been"],["我同意你的看法", "I agree with you"],["没问题", "No problem"],
-            ["别担心", "Don't worry about it"],["小心点", "Be careful"],["我非常喜欢它", "I like it very much"],
-            ["这太难了", "This is too difficult"],["这非常简单", "This is very easy"],["我饿了", "I am hungry"],
-            ["我渴了", "I am thirsty"],["我很累", "I am tired"],["我现在很忙", "I am busy now"],
-            ["我马上回来", "I will be right back"],["请等一下", "Please wait a moment"],["路上小心", "Drive safely"],
-            ["祝你好运", "Good luck"],["恭喜你", "Congratulations"],["生日快乐", "Happy birthday"],
-            ["新年快乐", "Happy new year"],["圣诞快乐", "Merry Christmas"],["对不起，我迟到了", "Sorry, I am late"],
-            ["没关系", "It doesn't matter"],["不要客气", "You are welcome"],["我很抱歉", "I am so sorry"],
-            ["请给我菜单", "Please give me the menu"],["买单", "Check, please"],["可以刷卡吗", "Can I pay by card"],
-            ["我要打包", "I want to take it away"],["不要放辣", "No spicy please"],["我对海鲜过敏", "I am allergic to seafood"],
-            ["洗手间在哪里", "Where is the restroom"],["出口在哪里", "Where is the exit"],["我迷路了", "I am lost"],
-            ["可以帮我拍张照吗", "Can you take a photo for me"],["我看不懂这个", "I can't read this"],["这里可以停车吗", "Can I park here"]
+    // ================= 假装分析过程 =================
+    function simulateAnalysis() {
+        const texts = [
+            "正在接入财富大数据...<br>分析你的搞钱基因",
+            "解析你的潜意识金钱观...",
+            "匹配 10000+ 成功人士模型...",
+            "财富报告生成中，马上就好..."
         ];
-
-        const rawWords = [
-            ["水", "water"],["咖啡", "coffee"],["食物", "food"],["钱", "money"],["时间", "time"],["工作", "work"],["家", "home"],["手机", "phone"],
-            ["朋友", "friend"],["城市", "city"],["酒店", "hotel"],["机场", "airport"],["护照", "passport"],["票", "ticket"],["行李", "luggage"],
-            ["天气", "weather"],["问题", "question"],["答案", "answer"],["电脑", "computer"],["网络", "internet"],["密码", "password"],
-            ["医生", "doctor"],["老师", "teacher"],["学生", "student"],["警察", "police"],["苹果", "apple"],["香蕉", "banana"],
-            ["橙子", "orange"],["鸡蛋", "egg"],["牛奶", "milk"],["面包", "bread"],["米饭", "rice"],["鸡肉", "chicken"],["牛肉", "beef"],
-            ["鱼", "fish"],["蔬菜", "vegetable"],["水果", "fruit"],["茶", "tea"],["果汁", "juice"],["啤酒", "beer"],["红酒", "wine"],
-            ["桌子", "table"],["椅子", "chair"],["床", "bed"],["门", "door"],["窗户", "window"],["车", "car"],["公交车", "bus"],
-            ["火车", "train"],["飞机", "airplane"],["自行车", "bicycle"],["路", "road"],["街道", "street"],["公园", "park"],
-            ["商店", "store"],["超市", "supermarket"],["医院", "hospital"],["银行", "bank"],["学校", "school"],["公司", "company"],
-            ["办公室", "office"],["房间", "room"],["厨房", "kitchen"],["卫生间", "bathroom"],["书", "book"],["笔", "pen"],
-            ["纸", "paper"],["包", "bag"],["衣服", "clothes"],["鞋子", "shoes"],["帽子", "hat"],["手表", "watch"],["钥匙", "key"],
-            ["吃", "eat"],["喝", "drink"],["睡觉", "sleep"],["走路", "walk"],["跑", "run"],["买", "buy"],["卖", "sell"],["说", "speak"],
-            ["听", "listen"],["看", "watch"],["阅读", "read"],["写", "write"],["学习", "study"],["休息", "rest"],["帮助", "help"],
-            ["寻找", "find"],["丢失", "lose"],["支付", "pay"],["等待", "wait"],["开始", "start"],["结束", "finish"],["打开", "open"],
-            ["关闭", "close"],["来", "come"],["去", "go"],["坐", "sit"],["站", "stand"],["给", "give"],["拿", "take"],
-            ["知道", "know"],["认为", "think"],["理解", "understand"],["记得", "remember"],["忘记", "forget"],["爱", "love"],
-            ["喜欢", "like"],["讨厌", "hate"],["想要", "want"],["需要", "need"],["使用", "use"],["工作", "work"],["玩", "play"],
-            ["唱歌", "sing"],["跳舞", "dance"],["做饭", "cook"],["打扫", "clean"],["洗", "wash"],["穿", "wear"],["脱", "take off"],
-            ["开车", "drive"],["飞", "fly"],["游泳", "swim"],["笑", "laugh"],["哭", "cry"],["尝试", "try"],["改变", "change"],
-            ["好的", "good"],["坏的", "bad"],["大的", "big"],["小的", "small"],["热的", "hot"],["冷的", "cold"],["开心的", "happy"],
-            ["伤心的", "sad"],["贵的", "expensive"],["便宜的", "cheap"],["快的", "fast"],["慢的", "slow"],["简单的", "easy"],
-            ["困难的", "difficult"],["重要", "important"],["美丽的", "beautiful"],["丑陋的", "ugly"],["干净的", "clean"],["脏的", "dirty"],
-            ["新的", "new"],["旧的", "old"],["年轻的", "young"],["长的", "long"],["短的", "short"],["高的", "tall"],["矮的", "short"],
-            ["胖的", "fat"],["瘦的", "thin"],["聪明", "smart"],["愚蠢", "stupid"],["强壮", "strong"],["虚弱", "weak"],["累的", "tired"],
-            ["无聊的", "boring"],["有趣的", "interesting"],["危险的", "dangerous"],["安全的", "safe"],["安静的", "quiet"],["吵闹的", "noisy"],
-            ["明亮的", "bright"],["黑暗的", "dark"],["正确的", "right"],["错误的", "wrong"],["真的", "true"],["假的", "false"],
-            ["在...里面", "inside"],["在...上面", "on"],["在...下面", "under"],["在...旁边", "beside"],["在...前面", "in front of"],
-            ["在...后面", "behind"],["因为", "because"],["但是", "but"],["而且", "and"],["或者", "or"],["如果", "if"],["虽然", "although"],
-            ["为了", "for"],["从...来", "from"],["去往", "to"],["和...一起", "with"],["没有", "without"],["关于", "about"],["在...之间", "between"]
-        ];
-
-        const sentences = rawSentences.map(item => ({ cn: item[0], en: item[1] }));
-        const words = rawWords.map(item => ({ cn: item[0], en: item[1] }));
-
-        // 免费试玩题库（固定前15句短句，前20个单词）
-        const freeSentences = sentences.slice(0, 15);
-        const freeWords = words.slice(0, 20);
-
-        let currentScore = 0;
-        let currentLevel = 1;
-        let comboCount = 0;
-        let timeLeft = 100; 
-        let timerInterval = null;
-        let currentQuestion = null;
-        let isLocked = false; 
-        let isSentenceTurn = true; 
-        let hintUsed = false; 
-
-        let sentencePool = [];
-        let wordPool = [];
-
-        // ================= 音频引擎 =================
-        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        let bgmInterval = null;
-
-        function playSound(type) {
-            if (audioCtx.state === 'suspended') audioCtx.resume();
-            const osc = audioCtx.createOscillator();
-            const gain = audioCtx.createGain();
-            osc.connect(gain); gain.connect(audioCtx.destination);
-            if (type === 'correct') {
-                osc.type = 'sine'; osc.frequency.setValueAtTime(600, audioCtx.currentTime);
-                osc.frequency.exponentialRampToValueAtTime(1200, audioCtx.currentTime + 0.1);
-                gain.gain.setValueAtTime(0.4, audioCtx.currentTime);
-                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.1);
-                osc.start(); osc.stop(audioCtx.currentTime + 0.1);
-            } else if (type === 'wrong') {
-                osc.type = 'sawtooth'; osc.frequency.setValueAtTime(200, audioCtx.currentTime);
-                osc.frequency.exponentialRampToValueAtTime(100, audioCtx.currentTime + 0.2);
-                gain.gain.setValueAtTime(0.4, audioCtx.currentTime);
-                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.2);
-                osc.start(); osc.stop(audioCtx.currentTime + 0.2);
-            }
-        }
-
-        function playBGM() {
-            if (bgmInterval) return;
-            if (audioCtx.state === 'suspended') audioCtx.resume();
-            let step = 0;
-            const notes = [130.81, 130.81, 164.81, 130.81, 146.83, 130.81, 196.00, 164.81]; 
-            bgmInterval = setInterval(() => {
-                const osc = audioCtx.createOscillator();
-                const gain = audioCtx.createGain();
-                osc.connect(gain); gain.connect(audioCtx.destination);
-                osc.type = 'triangle'; osc.frequency.value = notes[step % notes.length];
-                gain.gain.setValueAtTime(0.05, audioCtx.currentTime);
-                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.15);
-                osc.start(); osc.stop(audioCtx.currentTime + 0.15);
-                step++;
-            }, 150);
-        }
-
-        function stopBGM() {
-            clearInterval(bgmInterval);
-            bgmInterval = null;
-        }
-
-        // ================= 游戏逻辑 =================
-        const $ = id => document.getElementById(id);
-
-        function shuffleArray(array) {
-            for (let i = array.length - 1; i > 0; i--) {
-                const j = Math.floor(Math.random() * (i + 1));
-                [array[i], array[j]] = [array[j], array[i]];
-            }
-        }
-
-        function startGame() {
-            $("start-screen").classList.add("hidden");
-            $("gameover-screen").classList.add("hidden");
-            $("paywall-screen").classList.add("hidden");
-            
-            currentScore = 0; currentLevel = 1; comboCount = 0; isSentenceTurn = true; timeLeft = 100;
-            
-            if (isLocked) {
-                sentencePool = [...sentences];
-                wordPool = [...words];
-                shuffleArray(sentencePool);
-                shuffleArray(wordPool);
+        let step = 0;
+        const interval = setInterval(() => {
+            step++;
+            if (step < texts.length) {
+                document.getElementById('loading-text').innerHTML = texts[step];
             } else {
-                sentencePool = [...freeSentences];
-                wordPool = [...freeWords];
+                clearInterval(interval);
+                showResult();
             }
-            
-            updateUI();
-            nextQuestion();
-            startTimer();
-            playBGM();
+        }, 900); // 故意放慢速度，制造心理学上的“沉没成本”和期待感
+    }
+
+    // ================= 展示结果 =================
+    function showResult() {
+        let resultData;
+        if (scoreA >= 4) resultData = results.A;
+        else if (scoreA === 3) resultData = results.B;
+        else if (scoreA === 2) resultData = results.C;
+        else resultData = results.D;
+
+        document.getElementById('res-title').textContent = resultData.title;
+        document.getElementById('res-desc').textContent = resultData.desc;
+        
+        showScreen('screen-result');
+    }
+
+    // ================= 弹窗与付费逻辑 =================
+    function openPay() {
+        document.getElementById('pay-modal').classList.add('active');
+    }
+
+    function closePay() {
+        document.getElementById('pay-modal').classList.remove('active');
+    }
+
+    function checkCode() {
+        const code = document.getElementById('code-input').value.trim();
+        if (code === "VIP888") {
+            alert("解锁成功！\n\n你的专属财富密码：\n1. 2024年核心方向：多接触互联网轻资产项目。\n2. 隐藏贵人：身边比你年长的女性朋友。\n3. 漏财坏习惯：经常因为情绪低落而冲动购物。\n\n祝你今年暴富！");
+            closePay();
+        } else {
+            alert("解锁码错误，请添加微信付款后获取~");
         }
+    }
+</script>
 
-        function startTimer() {
-            if (timerInterval) clearInterval(timerInterval);
-            timerInterval = setInterval(() => {
-                timeLeft -= (0.15 + currentLevel * 0.02); 
-                if (timeLeft <= 0) {
-                    timeLeft = 0; updateUI(); gameOver();
-                } else {
-                    updateUI();
-                }
-            }, 100);
-        }
-
-        function nextQuestion() {
-            currentLevel = Math.floor(currentScore / 100) + 1;
-            $("ui-level").textContent = "第 " + currentLevel + " 关";
-            
-            if (currentScore >= 60 && !isLocked) {
-                pauseGame();
-                $("paywall-screen").classList.remove("hidden");
-                return;
-            }
-
-            hintUsed = false;
-            $("hint-btn").style.display = "block";
-            $("hint-btn").classList.remove("disabled");
-            $("hint-text").style.display = "none";
-
-            let sourceDB = isSentenceTurn ? sentencePool : wordPool;
-            
-            if (sourceDB.length === 0) {
-                sourceDB = isSentenceTurn ? [...sentences] : [...words];
-                if(isLocked) shuffleArray(sourceDB);
-            }
-
-            const correctAnswer = sourceDB.shift(); 
-            currentQuestion = correctAnswer;
-
-            let allOptions = isSentenceTurn ? sentences : words;
-            let options = [correctAnswer];
-            while (options.length < 4) {
-                const randomWrong = allOptions[Math.floor(Math.random() * allOptions.length)];
-                if (!options.find(o => o.en === randomWrong.en)) {
-                    options.push(randomWrong);
-                }
-            }
-            shuffleArray(options);
-
-            $("ui-question").textContent = correctAnswer.cn;
-            const optBox = $("ui-options");
-            optBox.innerHTML = "";
-            
-            options.forEach(opt => {
-                const btn = document.createElement("button");
-                btn.className = "option-btn";
-                btn.textContent = opt.en;
-                btn.onclick = () => checkAnswer(btn, opt.en === correctAnswer.en);
-                optBox.appendChild(btn);
-            });
-        }
-
-        function showHint() {
-            if (hintUsed) return;
-            hintUsed = true;
-            $("hint-btn").classList.add("disabled");
-            
-            if ('speechSynthesis' in window) {
-                window.speechSynthesis.cancel();
-                const msg = new SpeechSynthesisUtterance(currentQuestion.en);
-                msg.lang = 'en-US';
-                msg.rate = 0.85;
-                window.speechSynthesis.speak(msg);
-            }
-
-            let hintStr = currentQuestion.en.split(' ').map(word => {
-                let cleanWord = word.replace(/[^a-zA-Z]/g, '');
-                if(cleanWord.length <= 1) return word;
-                return word[0] + '_'.repeat(word.length - 1);
-            }).join(' ');
-            
-            $("hint-text").textContent = hintStr;
-            $("hint-btn").style.display = "none";
-            $("hint-text").style.display = "block";
-        }
-
-        function checkAnswer(btn, isCorrect) {
-            document.querySelectorAll(".option-btn").forEach(b => b.style.pointerEvents = "none");
-            $("hint-btn").classList.add("disabled");
-
-            if (isCorrect) {
-                playSound('correct');
-                btn.classList.add("correct");
-                
-                if (!hintUsed) {
-                    comboCount++;
-                    currentScore += 10 + (comboCount * 2);
-                    if (comboCount >= 3) showCombo(comboCount + " Combo!");
-                } else {
-                    comboCount = 0; 
-                    currentScore += 5; 
-                }
-
-                timeLeft = Math.min(100, timeLeft + 15);
-                isSentenceTurn = !isSentenceTurn; 
-
-                setTimeout(() => nextQuestion(), 400);
-            } else {
-                playSound('wrong');
-                btn.classList.add("wrong");
-                comboCount = 0;
-                timeLeft = Math.max(0, timeLeft - 8);
-                
-                document.querySelectorAll(".option-btn").forEach(b => {
-                    if (b.textContent === currentQuestion.en) b.classList.add("correct");
-                });
-
-                isSentenceTurn = !isSentenceTurn;
-                setTimeout(() => {
-                    if (timeLeft <= 0) { gameOver(); } else { nextQuestion(); }
-                }, 800);
-            }
-            updateUI();
-        }
-
-        function showCombo(text) {
-            const el = $("ui-combo");
-            el.textContent = text;
-            el.classList.add("show");
-            setTimeout(() => el.classList.remove("show"), 800);
-        }
-
-        function updateUI() {
-            $("ui-score").textContent = currentScore + " 分";
-            const timerEl = $("ui-timer");
-            timerEl.style.width = timeLeft + "%";
-            timerEl.style.background = timeLeft < 30 ? "#f56565" : "#48bb78";
-        }
-
-        function pauseGame() {
-            if (timerInterval) clearInterval(timerInterval);
-            stopBGM(); 
-            if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-        }
-
-        function gameOver() {
-            pauseGame();
-            $("final-score").textContent = currentScore;
-            $("gameover-screen").classList.remove("hidden");
-        }
-
-        function restartGame() {
-            startGame();
-        }
-
-        // ================= 复制口令功能 =================
-        function copyCommand() {
-            const commandText = "【极速词块】我已支付9.9元，请发解锁码";
-            
-            // 使用 Clipboard API 复制
-            if (navigator.clipboard && window.isSecureContext) {
-                navigator.clipboard.writeText(commandText).then(() => {
-                    alert("口令已复制！请前往微信粘贴发送给开发团队。");
-                }).catch(err => {
-                    fallbackCopy(commandText);
-                });
-            } else {
-                fallbackCopy(commandText);
-            }
-        }
-
-        function fallbackCopy(text) {
-            // 兼容老版本微信/浏览器的复制
-            const textArea = document.createElement("textarea");
-            textArea.value = text;
-            document.body.appendChild(textArea);
-            textArea.focus();
-            textArea.select();
-            try {
-                document.execCommand('copy');
-                alert("口令已复制！请前往微信粘贴发送给开发团队。");
-            } catch (err) {
-                alert("复制失败，请手动输入：" + text);
-            }
-            document.body.removeChild(textArea);
-        }
-
-        // ================= 验证激活码 =================
-        function checkCode() {
-            const code = document.getElementById("code-input").value.trim();
-            if (code === "VIP888") {
-                isLocked = true;
-                $("paywall-screen").classList.add("hidden");
-                timeLeft = 100;
-                updateUI();
-                
-                sentencePool = [...sentences];
-                wordPool = [...words];
-                shuffleArray(sentencePool);
-                shuffleArray(wordPool);
-                
-                startTimer();
-                playBGM(); 
-                nextQuestion();
-            } else {
-                alert("解锁码错误，请检查是否输入正确，或稍等片刻等待系统发码~");
-            }
-        }
-    </script>
 </body>
 </html>
