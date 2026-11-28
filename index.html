@@ -4,18 +4,27 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>测测你的2027双轨基因</title>
-<!-- 网站图标 (搞钱+恋爱双爱心) -->
+
+<!-- 1. 网页标签图标 (Emoji) -->
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚖️</text></svg>">
+
+<!-- 2. 微信分享卡片设置 (Logo、标题、简介) -->
+<meta property="og:title" content="测测你的2027双轨基因">
+<meta property="og:description" content="左脑如何搞钱？右脑如何恋爱？10道题生成你的双维深度报告。">
+<!-- 这是一张高颜值的网图，如果你想换成自己的，把链接换成 https://meiju-lianer.pages.dev/你的图片名.jpg 即可 -->
+<meta property="og:image" content="https://images.unsplash.com/photo-1610375461246-83df859d849d?q=80&w=300&auto=format&fit=crop">
+<meta property="og:type" content="website">
+
 <style>
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
     body { 
         font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; 
-        /* 深色高级质感背景 */
         background: #0f172a; background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
         color: #fff; min-height: 100vh; display: flex; flex-direction: column; align-items: center; overflow-x: hidden;
     }
     .container { width: 100%; max-width: 480px; padding: 30px 20px; display: flex; flex-direction: column; flex: 1; }
     
+    /* 页面切换控制 */
     .screen { display: none; flex-direction: column; flex: 1; animation: fadeIn 0.5s ease; }
     .screen.active { display: flex; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
@@ -26,6 +35,7 @@
     .start-img { text-align: center; font-size: 80px; margin-bottom: 20px; display: flex; justify-content: center; gap: 10px;}
     .start-img span { filter: drop-shadow(0 0 15px rgba(255, 255, 255, 0.2)); }
     
+    /* 主按钮 */
     .btn-main { width: 100%; padding: 18px; border-radius: 30px; background: linear-gradient(135deg, #3b82f6, #8b5cf6); color: #fff; font-size: 20px; font-weight: bold; border: none; box-shadow: 0 8px 25px rgba(139, 92, 246, 0.4); transition: all 0.2s; cursor: pointer; margin-top: auto; }
     .btn-main:active { transform: scale(0.96); }
 
@@ -230,13 +240,10 @@
         playTick();
         const type = questions[currentQ].type;
         
-        // 选 A 代表偏感性/激进，选 B 代表偏理性/稳健
+        // 选 B 代表偏理性/稳健，加分；选 A 代表偏感性，不加分(但随机性保留)
         if (choice === 'B') {
             if (type === 'money') moneyScore++;
             if (type === 'love') loveScore++;
-        } else {
-             // 选A在某些题上也可以算作特定倾向，但这里我们简化，B代表高分，A代表普通
-             // 为了让数据随机一点，可以略微调整
         }
 
         currentQ++;
@@ -271,7 +278,7 @@
 
     // ================= 展示结果 =================
     function showResult() {
-        // 分数转百分比 (最高5分，最低0分，映射到 30% - 95% 之间)
+        // 分数转百分比 (最高5分，最低0分，映射到 40% - 95% 之间)
         let moneyPct = 40 + (moneyScore * 11);
         let lovePct = 40 + (loveScore * 11);
 
@@ -296,7 +303,7 @@
         
         showScreen('screen-result');
 
-        // 延迟一下让柱状图有动画效果
+        // 延迟触发柱状图动画
         setTimeout(() => {
             document.getElementById('bar-money').style.height = moneyPct + '%';
             document.getElementById('bar-love').style.height = lovePct + '%';
