@@ -3,90 +3,102 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>测测你的恋爱脑指数</title>
+<title>测测你的2027双轨基因</title>
+<!-- 网站图标 (搞钱+恋爱双爱心) -->
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚖️</text></svg>">
 <style>
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
     body { 
-        /* 恋爱测试换成粉紫渐变背景 */
         font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; 
-        background: #1a0b2e; background: linear-gradient(to right, #2b1055, #7597de); /* 深空紫 */
+        /* 深色高级质感背景 */
+        background: #0f172a; background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
         color: #fff; min-height: 100vh; display: flex; flex-direction: column; align-items: center; overflow-x: hidden;
     }
     .container { width: 100%; max-width: 480px; padding: 30px 20px; display: flex; flex-direction: column; flex: 1; }
     
-    /* 页面切换控制 */
     .screen { display: none; flex-direction: column; flex: 1; animation: fadeIn 0.5s ease; }
     .screen.active { display: flex; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
 
-    /* 开始页 */
-    .start-title { font-size: 36px; font-weight: 900; text-align: center; line-height: 1.3; margin-top: 50px; margin-bottom: 15px; background: linear-gradient(to right, #ff9a9e, #fecfef); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-    .start-sub { text-align: center; color: #cbd5e1; font-size: 16px; margin-bottom: 40px; line-height: 1.6; }
-    .start-img { text-align: center; font-size: 80px; margin-bottom: 30px; filter: drop-shadow(0 0 20px rgba(255, 154, 158, 0.6)); }
+    /* 首页 */
+    .start-title { font-size: 32px; font-weight: 900; text-align: center; line-height: 1.3; margin-top: 40px; margin-bottom: 15px; background: linear-gradient(to right, #60a5fa, #a78bfa, #f472b6); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .start-sub { text-align: center; color: #94a3b8; font-size: 15px; margin-bottom: 30px; line-height: 1.6; }
+    .start-img { text-align: center; font-size: 80px; margin-bottom: 20px; display: flex; justify-content: center; gap: 10px;}
+    .start-img span { filter: drop-shadow(0 0 15px rgba(255, 255, 255, 0.2)); }
     
-    /* 按钮 */
-    .btn-main { width: 100%; padding: 18px; border-radius: 30px; background: linear-gradient(135deg, #ec4899, #8b5cf6); color: #fff; font-size: 20px; font-weight: bold; border: none; box-shadow: 0 8px 25px rgba(236, 72, 153, 0.4); transition: all 0.2s; cursor: pointer; margin-top: auto; }
+    .btn-main { width: 100%; padding: 18px; border-radius: 30px; background: linear-gradient(135deg, #3b82f6, #8b5cf6); color: #fff; font-size: 20px; font-weight: bold; border: none; box-shadow: 0 8px 25px rgba(139, 92, 246, 0.4); transition: all 0.2s; cursor: pointer; margin-top: auto; }
     .btn-main:active { transform: scale(0.96); }
 
     /* 答题页 */
-    .progress-bar { width: 100%; height: 6px; background: rgba(255,255,255,0.1); border-radius: 10px; margin-bottom: 40px; overflow: hidden; }
-    .progress-inner { height: 100%; background: #ec4899; width: 20%; transition: width 0.3s ease; }
-    .question-title { font-size: 24px; font-weight: bold; line-height: 1.5; margin-bottom: 40px; }
+    .progress-wrap { display: flex; align-items: center; gap: 10px; margin-bottom: 30px; }
+    .progress-bar { flex: 1; height: 8px; background: rgba(255,255,255,0.1); border-radius: 10px; overflow: hidden; }
+    .progress-inner { height: 100%; background: linear-gradient(90deg, #3b82f6, #8b5cf6); width: 10%; transition: width 0.3s ease; }
+    .question-title { font-size: 22px; font-weight: bold; line-height: 1.5; margin-bottom: 40px; min-height: 66px;}
     .options { display: flex; flex-direction: column; gap: 15px; }
-    .option-btn { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.2); padding: 20px; border-radius: 16px; font-size: 16px; color: #e2e8f0; text-align: left; line-height: 1.5; transition: all 0.2s; cursor: pointer; }
-    .option-btn:active { background: rgba(236, 72, 153, 0.2); border-color: #ec4899; color: #fff; }
+    .option-btn { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); padding: 20px; border-radius: 16px; font-size: 16px; color: #e2e8f0; text-align: left; line-height: 1.5; transition: all 0.2s; cursor: pointer; }
+    .option-btn:active { background: rgba(139, 92, 246, 0.2); border-color: #8b5cf6; color: #fff; transform: scale(0.98); }
 
     /* 加载页 */
     .loading-box { display: flex; flex-direction: column; align-items: center; justify-content: center; flex: 1; text-align: center; }
-    .spinner { width: 60px; height: 60px; border: 4px solid rgba(236, 72, 153, 0.2); border-top-color: #ec4899; border-radius: 50%; animation: spin 1s linear infinite; margin-bottom: 30px; }
+    .spinner { width: 60px; height: 60px; border: 4px solid rgba(139, 92, 246, 0.2); border-top-color: #8b5cf6; border-radius: 50%; animation: spin 1s linear infinite; margin-bottom: 30px; }
     @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
     .loading-text { font-size: 18px; color: #cbd5e1; font-weight: bold; line-height: 1.8; }
 
     /* 结果页 */
-    .result-card { background: #fff; border-radius: 24px; padding: 30px 25px; color: #333; text-align: center; box-shadow: 0 20px 40px rgba(0,0,0,0.4); position: relative; margin-bottom: 20px; }
-    .result-tag { position: absolute; top: -15px; left: 50%; transform: translateX(-50%); background: linear-gradient(135deg, #ec4899, #8b5cf6); color: #fff; font-size: 14px; font-weight: 900; padding: 6px 20px; border-radius: 20px; white-space: nowrap; box-shadow: 0 4px 10px rgba(236,72,153,0.3); }
-    .result-title { font-size: 28px; font-weight: 900; margin-top: 10px; margin-bottom: 5px; color: #1a0b2e; }
+    .result-card { background: #fff; border-radius: 24px; padding: 30px 25px; color: #333; text-align: center; box-shadow: 0 20px 40px rgba(0,0,0,0.5); position: relative; margin-bottom: 20px; }
+    .result-tag { position: absolute; top: -15px; left: 50%; transform: translateX(-50%); background: linear-gradient(135deg, #3b82f6, #8b5cf6); color: #fff; font-size: 14px; font-weight: 900; padding: 6px 20px; border-radius: 20px; white-space: nowrap; box-shadow: 0 4px 10px rgba(139,92,246,0.3); }
+    .result-title { font-size: 26px; font-weight: 900; margin-top: 10px; margin-bottom: 5px; color: #0f172a; }
     .result-desc { font-size: 15px; color: #64748b; line-height: 1.6; margin-bottom: 20px; }
+
+    /* 双柱状图 */
+    .chart-container { display: flex; justify-content: space-around; align-items: flex-end; height: 120px; margin-bottom: 20px; padding-bottom: 10px; border-bottom: 2px solid #f1f5f9; }
+    .bar-wrap { display: flex; flex-direction: column; align-items: center; gap: 5px; height: 100%; justify-content: flex-end; width: 40px;}
+    .bar { width: 100%; border-radius: 8px 8px 0 0; transition: height 1s ease; position: relative;}
+    .bar.money { background: linear-gradient(to top, #f59e0b, #fbbf24); }
+    .bar.love { background: linear-gradient(to top, #ec4899, #f472b6); }
+    .bar-label { font-size: 12px; font-weight: bold; color: #64748b; margin-top: 5px; }
+    .bar-val { font-size: 12px; font-weight: bold; position: absolute; top: -20px; width: 100%; text-align: center;}
     
     /* 锁定的深度解析 */
-    .locked-content { background: #fdf2f8; border: 1px dashed #fbcfe8; border-radius: 16px; padding: 20px; text-align: left; position: relative; overflow: hidden; }
-    .locked-title { font-size: 16px; font-weight: bold; color: #831843; margin-bottom: 10px; display: flex; align-items: center; gap: 5px; }
-    .locked-text { font-size: 14px; color: #9d174d; opacity: 0.6; line-height: 1.8; }
-    /* 打马赛克效果 */
-    .blur-mask { position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(253, 242, 248, 0) 0%, rgba(253, 242, 248, 1) 80%); display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding-bottom: 20px; }
+    .locked-content { background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 16px; padding: 20px; text-align: left; position: relative; overflow: hidden; }
+    .locked-title { font-size: 16px; font-weight: bold; color: #0f172a; margin-bottom: 10px; display: flex; align-items: center; gap: 5px; }
+    .locked-text { font-size: 14px; color: #94a3b8; line-height: 1.8; }
+    .blur-mask { position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(248, 250, 252, 0) 0%, rgba(248, 250, 252, 1) 80%); display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding-bottom: 20px; }
     .lock-icon { font-size: 30px; margin-bottom: 10px; }
-    .unlock-btn { background: linear-gradient(135deg, #ec4899, #8b5cf6); color: #fff; border: none; padding: 12px 25px; border-radius: 20px; font-size: 15px; font-weight: bold; box-shadow: 0 4px 15px rgba(236, 72, 153, 0.4); cursor: pointer; animation: pulse 2s infinite; }
+    .unlock-btn { background: linear-gradient(135deg, #8b5cf6, #ec4899); color: #fff; border: none; padding: 14px 25px; border-radius: 20px; font-size: 16px; font-weight: bold; box-shadow: 0 4px 15px rgba(139, 92, 246, 0.4); cursor: pointer; animation: pulse 2s infinite; width: 80%; }
     @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
 
     /* 支付弹窗 */
-    .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 100; align-items: center; justify-content: center; padding: 20px; backdrop-filter: blur(5px); }
+    .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 100; align-items: center; justify-content: center; padding: 20px; backdrop-filter: blur(5px); }
     .modal.active { display: flex; }
-    .modal-box { background: #fff; border-radius: 20px; padding: 25px 20px; width: 100%; max-width: 320px; text-align: center; color: #333; animation: popIn 0.3s; }
+    .modal-box { background: #fff; border-radius: 24px; padding: 25px 20px; width: 100%; max-width: 320px; text-align: center; color: #333; animation: popIn 0.3s; }
     @keyframes popIn { from { transform: scale(0.9); opacity: 0; } to { transform: scale(1); opacity: 1; } }
-    .modal-title { font-size: 20px; font-weight: 900; color: #ec4899; margin-bottom: 10px; }
+    .modal-title { font-size: 20px; font-weight: 900; color: #8b5cf6; margin-bottom: 10px; }
     .price-text { font-size: 14px; color: #64748b; margin-bottom: 15px; }
-    .price-text strong { font-size: 24px; color: #1a0b2e; }
-    .wechat-box { background: #fdf2f8; border: 1px solid #fbcfe8; padding: 12px; border-radius: 10px; font-size: 18px; font-weight: bold; color: #ec4899; margin-bottom: 15px; user-select: all; }
-    .input-box { width: 100%; padding: 14px; border: 2px solid #e2e8f0; border-radius: 10px; font-size: 16px; text-align: center; outline: none; margin-bottom: 15px; font-weight: bold; }
-    .input-box:focus { border-color: #ec4899; }
-    .modal-btn { width: 100%; padding: 14px; border-radius: 10px; background: #1a0b2e; color: #fff; font-size: 16px; font-weight: bold; border: none; cursor: pointer; }
+    .price-text strong { font-size: 28px; color: #e94560; }
+    .wechat-box { background: #f8fafc; border: 1px solid #cbd5e1; padding: 12px; border-radius: 12px; font-size: 20px; font-weight: bold; color: #0f172a; margin-bottom: 15px; user-select: all; letter-spacing: 1px;}
+    .input-box { width: 100%; padding: 14px; border: 2px solid #e2e8f0; border-radius: 12px; font-size: 16px; text-align: center; outline: none; margin-bottom: 15px; font-weight: bold; }
+    .input-box:focus { border-color: #8b5cf6; }
+    .modal-btn { width: 100%; padding: 14px; border-radius: 12px; background: #0f172a; color: #fff; font-size: 16px; font-weight: bold; border: none; cursor: pointer; }
 </style>
 </head>
 <body>
 
 <div class="container">
-    
     <!-- 首页 -->
     <div class="screen active" id="screen-start">
-        <div class="start-img">💔</div>
-        <div class="start-title">测测你的<br>隐藏“恋爱脑”指数</div>
-        <div class="start-sub">在感情里，你是人间清醒还是无可救药？<br>5道题，揭开你的恋爱底色</div>
-        <button class="btn-main" onclick="startQuiz()">开始测试</button>
+        <div class="start-img"><span>💸</span><span>💖</span></div>
+        <div class="start-title">你的2027<br>“搞钱与恋爱”双轨基因</div>
+        <div class="start-sub">左脑如何搞钱？右脑如何恋爱？<br>10道题，生成你的双维深度报告</div>
+        <button class="btn-main" onclick="startQuiz()">开始双轨测试</button>
     </div>
 
     <!-- 答题页 -->
     <div class="screen" id="screen-quiz">
-        <div class="progress-bar"><div class="progress-inner" id="progress"></div></div>
+        <div class="progress-wrap">
+            <div class="progress-bar"><div class="progress-inner" id="progress"></div></div>
+            <div style="font-size:12px; font-weight:bold; color:#94a3b8;" id="q-count">1/10</div>
+        </div>
         <div class="question-title" id="q-title">题目加载中...</div>
         <div class="options" id="q-options"></div>
     </div>
@@ -95,41 +107,52 @@
     <div class="screen" id="screen-loading">
         <div class="loading-box">
             <div class="spinner"></div>
-            <div class="loading-text" id="loading-text">正在读取潜意识情感档案...<br>请稍候</div>
+            <div class="loading-text" id="loading-text">正在接入双轨数据分析...<br>读取你的潜意识</div>
         </div>
     </div>
 
     <!-- 结果页 -->
     <div class="screen" id="screen-result">
         <div class="result-card">
-            <div class="result-tag">你的恋爱脑等级</div>
-            <div class="result-title" id="res-title">人间清醒型</div>
-            <div class="result-desc" id="res-desc">你非常理智，感情对你来说只是生活的调剂品。</div>
+            <div class="result-tag">双轨基因生成完毕</div>
+            <div class="result-title" id="res-title">双商战神</div>
+            <div class="result-desc" id="res-desc">搞钱恋爱两不误的顶级选手。</div>
             
+            <!-- 双柱状图 -->
+            <div class="chart-container">
+                <div class="bar-wrap">
+                    <div class="bar money" id="bar-money" style="height: 0%;"><div class="bar-val" id="val-money">0</div></div>
+                    <div class="bar-label">搞钱基因</div>
+                </div>
+                <div class="bar-wrap">
+                    <div class="bar love" id="bar-love" style="height: 0%;"><div class="bar-val" id="val-love">0</div></div>
+                    <div class="bar-label">恋爱基因</div>
+                </div>
+            </div>
+
             <div class="locked-content">
-                <div class="locked-title">🔒 你的专属正缘报告及避坑指南</div>
+                <div class="locked-title">🔒 你的2027双轨深度报告</div>
                 <div class="locked-text">
-                    1. 你的“正缘”会在2027年的什么季节出现？<br>
-                    2. 隐藏在身边的烂桃花特征是...<br>
-                    3. 你在感情中最容易吃亏的致命弱点...
+                    【搞钱篇】未来三年最容易踩的坑是...<br>
+                    【恋爱篇】你的正缘会在什么场景出现...<br>
+                    【隐藏彩蛋】你的命定伴侣最看重你哪一点...
                 </div>
                 <div class="blur-mask">
                     <div class="lock-icon">🔒</div>
-                    <button class="unlock-btn" onclick="openPay()">支付 9.9 元解锁深度解析</button>
+                    <button class="unlock-btn" onclick="openPay()">支付 9.9 元解锁双份解析</button>
                 </div>
             </div>
         </div>
     </div>
-
 </div>
 
 <!-- 付费弹窗 -->
 <div class="modal" id="pay-modal">
     <div class="modal-box">
-        <div class="modal-title">解锁专属情感档案</div>
+        <div class="modal-title">解锁双轨深度报告</div>
         <div class="price-text">原价 ¥99，限时特惠 <strong>¥9.9</strong></div>
         <div class="wechat-box">king13142786</div>
-        <div style="font-size:12px; color:#64748b; margin-bottom:10px;">请添加微信转账，备注“测试”</div>
+        <div style="font-size:12px; color:#64748b; margin-bottom:10px;">请添加微信转账，备注“双测”</div>
         <input type="text" id="code-input" class="input-box" placeholder="输入收到的解锁码">
         <button class="modal-btn" onclick="checkCode()">立即解锁</button>
         <button style="background:none; border:none; color:#94a3b8; margin-top:15px; font-size:14px;" onclick="closePay()">以后再说</button>
@@ -137,60 +160,56 @@
 </div>
 
 <script>
-    // ================= 题库与结果配置 =================
+    // ================= 音效引擎 =================
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    function playTick() {
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.type = 'sine'; osc.frequency.setValueAtTime(800, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.1);
+        osc.start(); osc.stop(audioCtx.currentTime + 0.1);
+    }
+
+    // ================= 题库 =================
     const questions = [
-        {
-            q: "1. 对方半天没回你消息，你会怎么想？",
-            a: "忍不住疯狂脑补：TA是不是不爱我了？是不是出事了？",
-            b: "可能在忙吧，正好我也有自己的事要干，晚点再说。"
-        },
-        {
-            q: "2. 约会时对方迟到了整整一个小时，你会？",
-            a: "只要TA来了就好，还会问TA是不是路上堵车累到了。",
-            b: "直接发火或者掉头走人，我的时间也很宝贵。"
-        },
-        {
-            q: "3. 你们吵架了，通常是谁先低头？",
-            a: "总是我，因为我更害怕失去这段感情。",
-            b: "看谁错了，如果对方无理取闹，我绝对不退让。"
-        },
-        {
-            q: "4. 对方给异性朋友圈点赞/评论，你的第一反应是？",
-            a: "立刻警觉，查岗，翻看那个异性的主页。",
-            b: "无所谓，正常的社交自由而已。"
-        },
-        {
-            q: "5. 如果要在“爱我的人”和“我爱的人”中选，你会选？",
-            a: "我爱的，没有爱情的感情我宁可不要。",
-            b: "爱我的，被爱着、被包容着才最舒服。"
-        }
+        { q: "1. 突然发了一笔意外奖金，你会？", a: "立刻买下心仪已久的贵重物品，先爽了再说", b: "存起来，或者买入稳健的理财产品", type: "money" },
+        { q: "2. 对方半天没回你消息，你会怎么想？", a: "忍不住脑补：TA是不是不爱我了？", b: "可能在忙吧，我正好干点自己的事", type: "love" },
+        { q: "3. 看到别人做副业赚了钱，你的第一反应？", a: "觉得都是割韭菜，还是老老实实打工好", b: "立刻去请教怎么做的，我也要搞", type: "money" },
+        { q: "4. 发现伴侣手机里有前任的联系方式，你会？", a: "大吵一架，觉得他们藕断丝连", b: "理智沟通，问清楚为什么留着", type: "love" },
+        { q: "5. 买大件物品（如手机、电脑）时，你的习惯是？", a: "早买早享受，直接全款拿下", b: "货比三家，等双十一或者分期付款", type: "money" },
+        { q: "6. 如果遇到一个极其心动的人，你会？", a: "直接打直球，主动出击要微信", b: "默默暗恋，害怕被拒绝连朋友都做不成", type: "love" },
+        { q: "7. 朋友给你推荐一个高风险高回报的赚钱项目，你？", a: "搏一搏单车变摩托，万一成了呢", b: "不碰，我只赚认知范围内的钱", type: "money" },
+        { q: "8. 你们因为小事冷战了，通常是谁先给台阶？", a: "总是我，因为我更害怕失去这段感情", b: "看情况，如果是对方无理取闹，我绝不退让", type: "love" },
+        { q: "9. 你如何看待“人脉就是钱脉”这句话？", a: "扯淡，自己没本事认识谁都没用", b: "非常认同，社交圈决定信息差", type: "money" },
+        { q: "10. 你内心最渴望的亲密关系是？", a: "轰轰烈烈，充满激情与浪漫", b: "细水长流，提供稳定的情绪价值", type: "love" }
     ];
 
-    const results = {
-        A: { title: "💔 重度恋爱脑患者", desc: "爱情大过天！你一旦爱上一个人，就会毫无保留地付出，甚至失去自我。你非常容易受伤害，稍微给点甜头，你就会把心掏出来给人家。", code: "VIP888" },
-        B: { title: "🌸 间歇性清醒恋爱脑", desc: "看别人谈恋爱时是情感导师，轮到自己就秒变傻子。你会在“我要理智”和“TA到底爱不爱我”之间反复横跳，内耗极其严重。", code: "VIP888" },
-        C: { title: "🛡️ 傲娇防御型", desc: "表面上看起来高冷、不在乎，其实内心极其渴望被爱。你总是用防备心把别人推远，害怕自己先动心就会输，其实只是缺乏安全感。", code: "VIP888" },
-        D: { title: "🧊 绝对人间清醒", desc: "智者不入爱河，怨种重蹈覆辙！你极其理智，搞钱和提升自己永远排在第一位。感情对你来说只是锦上添花，没有也无所谓。", code: "VIP888" }
-    };
-
     let currentQ = 0;
-    let scoreA = 0;
+    let moneyScore = 0;
+    let loveScore = 0;
 
-    // ================= 页面切换逻辑 =================
+    // ================= 页面切换 =================
     function showScreen(id) {
         document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
         document.getElementById(id).classList.add('active');
     }
 
     function startQuiz() {
+        if (audioCtx.state === 'suspended') audioCtx.resume();
         showScreen('screen-quiz');
         renderQuestion();
     }
 
     function renderQuestion() {
         document.getElementById('progress').style.width = ((currentQ + 1) / questions.length) * 100 + '%';
+        document.getElementById('q-count').textContent = (currentQ + 1) + '/' + questions.length;
+        
         const qData = questions[currentQ];
         document.getElementById('q-title').textContent = qData.q;
+        
         const optBox = document.getElementById('q-options');
         optBox.innerHTML = '';
         
@@ -208,7 +227,18 @@
     }
 
     function selectOption(choice) {
-        if (choice === 'A') scoreA++;
+        playTick();
+        const type = questions[currentQ].type;
+        
+        // 选 A 代表偏感性/激进，选 B 代表偏理性/稳健
+        if (choice === 'B') {
+            if (type === 'money') moneyScore++;
+            if (type === 'love') loveScore++;
+        } else {
+             // 选A在某些题上也可以算作特定倾向，但这里我们简化，B代表高分，A代表普通
+             // 为了让数据随机一点，可以略微调整
+        }
+
         currentQ++;
         
         if (currentQ < questions.length) {
@@ -219,13 +249,13 @@
         }
     }
 
-    // ================= 假装分析过程 =================
+    // ================= 假装分析 =================
     function simulateAnalysis() {
         const texts = [
-            "正在读取潜意识情感档案...<br>请稍候",
-            "分析你的依恋类型...",
-            "匹配 2027 正缘数据模型...",
-            "情感报告生成中，马上就好..."
+            "正在接入双轨数据分析...<br>读取你的潜意识",
+            "计算搞钱大脑与恋爱大脑活跃度...",
+            "匹配 2027 年宏观经济与情感数据...",
+            "你的双轨报告生成中，马上就好..."
         ];
         let step = 0;
         const interval = setInterval(() => {
@@ -236,21 +266,43 @@
                 clearInterval(interval);
                 showResult();
             }
-        }, 900);
+        }, 800);
     }
 
     // ================= 展示结果 =================
     function showResult() {
-        let resultData;
-        if (scoreA >= 4) resultData = results.A;
-        else if (scoreA === 3) resultData = results.B;
-        else if (scoreA === 2) resultData = results.C;
-        else resultData = results.D;
+        // 分数转百分比 (最高5分，最低0分，映射到 30% - 95% 之间)
+        let moneyPct = 40 + (moneyScore * 11);
+        let lovePct = 40 + (loveScore * 11);
 
-        document.getElementById('res-title').textContent = resultData.title;
-        document.getElementById('res-desc').textContent = resultData.desc;
+        // 设定结果文案
+        let title, desc;
+        if (moneyPct >= 75 && lovePct >= 75) {
+            title = "🦊 双商战神";
+            desc = "搞钱恋爱两不误的顶级选手。你既懂人性的浪漫，又懂现实的残酷，堪称完美。";
+        } else if (moneyPct >= 75 && lovePct < 75) {
+            title = "🐆 霸总/女强人预备役";
+            desc = "智者不入爱河，一心只想搞钱。你在感情里有些迟钝，但在赚钱上嗅觉极其敏锐。";
+        } else if (moneyPct < 75 && lovePct >= 75) {
+            title = "🐶 纯爱战神";
+            desc = "感情里的付出型选手。你对金钱没有太大的野心，只渴望一份真诚长久的陪伴。";
+        } else {
+            title = "🐢 佛系躺平青年";
+            desc = "不争不抢，随遇而安。不管是搞钱还是恋爱，你都相信缘分，讲究一个顺其自然。";
+        }
+
+        document.getElementById('res-title').textContent = title;
+        document.getElementById('res-desc').textContent = desc;
         
         showScreen('screen-result');
+
+        // 延迟一下让柱状图有动画效果
+        setTimeout(() => {
+            document.getElementById('bar-money').style.height = moneyPct + '%';
+            document.getElementById('bar-love').style.height = lovePct + '%';
+            document.getElementById('val-money').textContent = moneyPct + '%';
+            document.getElementById('val-love').textContent = lovePct + '%';
+        }, 100);
     }
 
     // ================= 弹窗与付费逻辑 =================
@@ -265,7 +317,7 @@
     function checkCode() {
         const code = document.getElementById('code-input').value.trim();
         if (code === "VIP888") {
-            alert("解锁成功！\n\n你的专属情感解析：\n1. 正缘出现时机：2027年秋季，可能在旅行或学习交流中遇到。\n2. 烂桃花特征：特别会说甜言蜜语，但经常在关键时刻消失的人。\n3. 致命弱点：太容易被对方提供的“情绪价值”骗走理智。\n\n祝你早日遇到真爱！");
+            alert("解锁成功！\n\n【搞钱篇】\n2027年你最容易踩的坑是“盲目跟风投资”，适合你的搞钱方向是轻资产运作。\n\n【恋爱篇】\n你的正缘会在2027年夏季出现，场景可能是朋友聚会或出差途中。\n\n【隐藏彩蛋】\n你的命定伴侣最看重你面对困难时的那份从容与自信。\n\n祝你双轨齐飞！");
             closePay();
         } else {
             alert("解锁码错误，请添加微信付款后获取~");
