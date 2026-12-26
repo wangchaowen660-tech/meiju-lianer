@@ -1,24 +1,26 @@
-name: TTS
-on:
-  workflow_dispatch:
+# 极速词块闯关
 
-jobs:
-  build:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 20
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.11'
-      - run: pip install edge-tts
-      - run: node scripts/extract.js
-      - run: python scripts/generate.py
-      - run: |
-          git config user.name "actions"
-          git config user.email "actions@github.com"
-          git add .
-          git commit -m "Audio" || exit 0
-          git push
+## 部署到 GitHub Pages
+
+1. 在 GitHub 新建一个 public 仓库，例如 `speed-word-game`
+2. 把 `index.html`、`privacy.html`、`ads.txt` 上传到仓库根目录
+3. 进入仓库 Settings → Pages → Source 选 `Deploy from a branch` → Branch 选 `main` / `root` → Save
+4. 等 1–3 分钟，访问 `https://你的用户名.github.io/speed-word-game/`
+
+## 部署到 Netlify（推荐，更快更稳）
+
+1. 注册 https://app.netlify.com
+2. 首页找到 "Deploy manually"，把整个文件夹拖进去
+3. 几秒后得到 `https://xxx.netlify.app` 地址
+
+## 绑定自定义域名（AdSense 审核更稳）
+
+在 Netlify → Domain settings → Add custom domain，按提示在域名商处添加 DNS 记录。
+GitHub Pages 则在仓库根目录加一个 `CNAME` 文件，内容写你的域名。
+
+## 接入 AdSense
+
+1. 打开 `index.html`，把 `AD_CONFIG.enabled` 改为 `true`
+2. 填入你的 `client`（`ca-pub-...`）、`bannerSlot`、`gameoverSlot`
+3. 同步更新 `ads.txt`
+4. 重新部署
