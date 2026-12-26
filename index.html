@@ -13,14 +13,22 @@
     .timer-bg { width: 100%; height: 6px; background: #2d3748; }
     .timer-fill { height: 100%; background: #48bb78; width: 100%; transition: width 0.1s linear; }
     
+    /* 游戏区 */
     .game-area { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 20px; text-align: center; }
     .question-cn { font-size: 32px; font-weight: 800; margin-bottom: 15px; line-height: 1.4; color: #e2e8f0; }
     
+    /* 提示系统 */
     .hint-section { height: 60px; display: flex; flex-direction: column; justify-content: center; align-items: center; margin-bottom: 10px; }
-    .hint-btn { padding: 8px 16px; border-radius: 20px; background: rgba(237, 137, 54, 0.2); border: 1px solid #ed8936; color: #ed8936; font-size: 14px; font-weight: bold; transition: all 0.2s; }
+    .hint-btn { 
+        padding: 8px 16px; border-radius: 20px; background: rgba(237, 137, 54, 0.2); 
+        border: 1px solid #ed8936; color: #ed8936; font-size: 14px; font-weight: bold; transition: all 0.2s;
+    }
     .hint-btn:active { transform: scale(0.95); }
     .hint-btn.disabled { opacity: 0.3; pointer-events: none; }
-    .hint-text { display: none; font-size: 20px; font-weight: bold; color: #f6e05e; letter-spacing: 2px; background: rgba(0,0,0,0.3); padding: 5px 15px; border-radius: 8px; }
+    .hint-text { 
+        display: none; font-size: 20px; font-weight: bold; color: #f6e05e; 
+        letter-spacing: 2px; background: rgba(0,0,0,0.3); padding: 5px 15px; border-radius: 8px;
+    }
 
     .options { width: 100%; display: flex; flex-direction: column; gap: 12px; }
     .option-btn { width: 100%; padding: 18px; border-radius: 16px; border: 2px solid #4a5568; background: #2d3748; color: #fff; font-size: 18px; font-weight: bold; transition: all 0.1s; }
@@ -31,6 +39,7 @@
     .combo { position: absolute; top: 30%; font-size: 40px; font-weight: 900; color: #f6e05e; opacity: 0; pointer-events: none; transform: scale(0.5); transition: all 0.3s; text-shadow: 0 4px 12px rgba(0,0,0,0.5); z-index: 5;}
     .combo.show { opacity: 1; transform: scale(1.2) translateY(-20px); }
     
+    /* 遮罩层 */
     .overlay { position: absolute; inset: 0; background: rgba(26,32,44,0.95); display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 20px; z-index: 10; text-align: center; backdrop-filter: blur(5px); }
     .overlay.hidden { display: none; }
     .overlay h1 { font-size: 32px; margin-bottom: 10px; color: #f6e05e; }
@@ -45,11 +54,9 @@
     .price-tag span { font-size: 18px; font-weight: bold; }
     .price-tag strong { font-size: 38px; font-weight: 900; letter-spacing: -1px; }
     .price-tag small { display: block; font-size: 12px; color: #b8730a; margin-top: 2px; font-weight: bold; }
-    
-    .wechat-card { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px; margin-bottom: 15px; }
-    .wechat-card span { display: block; font-size: 12px; color: #64748b; margin-bottom: 5px; }
-    .wechat-card strong { font-size: 20px; color: #0f172a; user-select: all; letter-spacing: 1px; }
-    
+    .wechat-card { background: #fff1f3; border: 1px solid #fecdd3; border-radius: 12px; padding: 12px; margin-bottom: 20px; }
+    .wechat-card span { display: block; font-size: 13px; color: #e94560; margin-bottom: 5px; }
+    .wechat-card strong { font-size: 22px; color: #e94560; user-select: all; letter-spacing: 1px; }
     .input-box { width:100%; padding:14px; border:2px solid #e2e8f0; border-radius:10px; margin-bottom:15px; font-size:16px; text-align:center; outline:none; font-weight:bold; }
     .input-box:focus { border-color: #e94560; }
 </style>
@@ -66,6 +73,7 @@
         <div class="combo" id="ui-combo">Perfect!</div>
         <div class="question-cn" id="ui-question">点击开始游戏</div>
         
+        <!-- 提示区域 -->
         <div class="hint-section">
             <button id="hint-btn" class="hint-btn" onclick="showHint()">💡 听音提示 (得分减半)</button>
             <div id="hint-text" class="hint-text"></div>
@@ -86,35 +94,21 @@
         <button class="btn-main" onclick="restartGame()">再来一次</button>
     </div>
 
-    <!-- 付费墙（升级后的文案） -->
     <div class="overlay hidden" id="paywall-screen">
         <div class="paywall-box">
-            <h2>🎉 突破 60 分！</h2>
+            <h2>🎉 突破 200 分！</h2>
             <p style="font-size:14px; color:#64748b;">你的语感非常棒！仅需支付：</p>
-            
             <div class="price-tag">
                 <span>¥</span><strong>9.9</strong>
-                <small>解锁 1000+ 全新题库</small>
+                <small>终身解锁 · 无限挑战</small>
             </div>
-
-            <p style="font-size:13px; color:#64748b; margin-bottom:10px;">请添加开发团队微信转账，备注“英语”</p>
-            
+            <p style="font-size:13px; color:#94a3b8; margin-bottom:10px;">请添加下方微信转账，备注“英语”</p>
             <div class="wechat-card">
-                <span>👇 长按复制团队微信号 👇</span>
+                <span>👇 长按复制微信号 👇</span>
                 <strong>king13142786</strong>
             </div>
-
-            <!-- 新增：复制口令功能 -->
-            <p style="font-size:13px; color:#64748b; margin-bottom:8px;">付款后，请复制口令发给开发团队：</p>
-            <button class="btn-main" onclick="copyCommand()" style="font-size:15px; padding:12px; margin-bottom:15px; background:#4299e1; box-shadow: 0 4px 10px rgba(66,153,225,0.3);">📋 复制口令发给开发团队</button>
-            
-            <!-- 系统生成提示语 -->
-            <div style="font-size:12.5px; color:#e94560; margin-bottom:15px; font-weight:bold; background:#fff1f3; padding:8px; border-radius:8px;">
-                ⏳ 请稍后，系统生成解锁码第一时间为您解锁
-            </div>
-
-            <input type="text" id="code-input" class="input-box" placeholder="在此输入收到的解锁码">
-            <button class="btn-main" onclick="checkCode()" style="font-size:18px; padding:14px;">立即解锁并继续</button>
+            <input type="text" id="code-input" class="input-box" placeholder="在此输入激活码">
+            <button class="btn-main" onclick="checkCode()" style="font-size:18px; padding:14px;">立即激活并继续</button>
         </div>
     </div>
 
@@ -175,10 +169,6 @@
         const sentences = rawSentences.map(item => ({ cn: item[0], en: item[1] }));
         const words = rawWords.map(item => ({ cn: item[0], en: item[1] }));
 
-        // 免费试玩题库（固定前15句短句，前20个单词）
-        const freeSentences = sentences.slice(0, 15);
-        const freeWords = words.slice(0, 20);
-
         let currentScore = 0;
         let currentLevel = 1;
         let comboCount = 0;
@@ -187,7 +177,7 @@
         let currentQuestion = null;
         let isLocked = false; 
         let isSentenceTurn = true; 
-        let hintUsed = false; 
+        let hintUsed = false; // 本题是否使用了提示
 
         let sentencePool = [];
         let wordPool = [];
@@ -200,7 +190,8 @@
             if (audioCtx.state === 'suspended') audioCtx.resume();
             const osc = audioCtx.createOscillator();
             const gain = audioCtx.createGain();
-            osc.connect(gain); gain.connect(audioCtx.destination);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
             if (type === 'correct') {
                 osc.type = 'sine'; osc.frequency.setValueAtTime(600, audioCtx.currentTime);
                 osc.frequency.exponentialRampToValueAtTime(1200, audioCtx.currentTime + 0.1);
@@ -253,17 +244,12 @@
             $("gameover-screen").classList.add("hidden");
             $("paywall-screen").classList.add("hidden");
             
-            currentScore = 0; currentLevel = 1; comboCount = 0; isSentenceTurn = true; timeLeft = 100;
+            currentScore = 0; currentLevel = 1; comboCount = 0; isLocked = false; isSentenceTurn = true; timeLeft = 100;
             
-            if (isLocked) {
-                sentencePool = [...sentences];
-                wordPool = [...words];
-                shuffleArray(sentencePool);
-                shuffleArray(wordPool);
-            } else {
-                sentencePool = [...freeSentences];
-                wordPool = [...freeWords];
-            }
+            sentencePool = [...sentences];
+            wordPool = [...words];
+            shuffleArray(sentencePool);
+            shuffleArray(wordPool);
             
             updateUI();
             nextQuestion();
@@ -287,22 +273,22 @@
             currentLevel = Math.floor(currentScore / 100) + 1;
             $("ui-level").textContent = "第 " + currentLevel + " 关";
             
-            if (currentScore >= 60 && !isLocked) {
+            if (currentScore >= 200 && !isLocked) {
                 pauseGame();
                 $("paywall-screen").classList.remove("hidden");
                 return;
             }
 
+            // 重置提示状态
             hintUsed = false;
             $("hint-btn").style.display = "block";
             $("hint-btn").classList.remove("disabled");
             $("hint-text").style.display = "none";
 
             let sourceDB = isSentenceTurn ? sentencePool : wordPool;
-            
             if (sourceDB.length === 0) {
                 sourceDB = isSentenceTurn ? [...sentences] : [...words];
-                if(isLocked) shuffleArray(sourceDB);
+                shuffleArray(sourceDB);
             }
 
             const correctAnswer = sourceDB.shift(); 
@@ -331,11 +317,13 @@
             });
         }
 
+        // 显示提示功能
         function showHint() {
             if (hintUsed) return;
             hintUsed = true;
             $("hint-btn").classList.add("disabled");
             
+            // 1. 播放语音
             if ('speechSynthesis' in window) {
                 window.speechSynthesis.cancel();
                 const msg = new SpeechSynthesisUtterance(currentQuestion.en);
@@ -344,7 +332,9 @@
                 window.speechSynthesis.speak(msg);
             }
 
+            // 2. 显示首字母镂空
             let hintStr = currentQuestion.en.split(' ').map(word => {
+                // 保留标点，首字母显现，后面变下划线
                 let cleanWord = word.replace(/[^a-zA-Z]/g, '');
                 if(cleanWord.length <= 1) return word;
                 return word[0] + '_'.repeat(word.length - 1);
@@ -357,18 +347,19 @@
 
         function checkAnswer(btn, isCorrect) {
             document.querySelectorAll(".option-btn").forEach(b => b.style.pointerEvents = "none");
-            $("hint-btn").classList.add("disabled");
+            $("hint-btn").classList.add("disabled"); // 答题后禁用提示
 
             if (isCorrect) {
                 playSound('correct');
                 btn.classList.add("correct");
                 
+                // 计分逻辑：没用提示给满分，用了提示给一半分
                 if (!hintUsed) {
                     comboCount++;
                     currentScore += 10 + (comboCount * 2);
                     if (comboCount >= 3) showCombo(comboCount + " Combo!");
                 } else {
-                    comboCount = 0; 
+                    comboCount = 0; // 用了提示断连击
                     currentScore += 5; 
                 }
 
@@ -424,39 +415,6 @@
             startGame();
         }
 
-        // ================= 复制口令功能 =================
-        function copyCommand() {
-            const commandText = "【极速词块】我已支付9.9元，请发解锁码";
-            
-            // 使用 Clipboard API 复制
-            if (navigator.clipboard && window.isSecureContext) {
-                navigator.clipboard.writeText(commandText).then(() => {
-                    alert("口令已复制！请前往微信粘贴发送给开发团队。");
-                }).catch(err => {
-                    fallbackCopy(commandText);
-                });
-            } else {
-                fallbackCopy(commandText);
-            }
-        }
-
-        function fallbackCopy(text) {
-            // 兼容老版本微信/浏览器的复制
-            const textArea = document.createElement("textarea");
-            textArea.value = text;
-            document.body.appendChild(textArea);
-            textArea.focus();
-            textArea.select();
-            try {
-                document.execCommand('copy');
-                alert("口令已复制！请前往微信粘贴发送给开发团队。");
-            } catch (err) {
-                alert("复制失败，请手动输入：" + text);
-            }
-            document.body.removeChild(textArea);
-        }
-
-        // ================= 验证激活码 =================
         function checkCode() {
             const code = document.getElementById("code-input").value.trim();
             if (code === "VIP888") {
@@ -464,17 +422,11 @@
                 $("paywall-screen").classList.add("hidden");
                 timeLeft = 100;
                 updateUI();
-                
-                sentencePool = [...sentences];
-                wordPool = [...words];
-                shuffleArray(sentencePool);
-                shuffleArray(wordPool);
-                
                 startTimer();
                 playBGM(); 
                 nextQuestion();
             } else {
-                alert("解锁码错误，请检查是否输入正确，或稍等片刻等待系统发码~");
+                alert("激活码错误，请检查是否输入正确~");
             }
         }
     </script>
