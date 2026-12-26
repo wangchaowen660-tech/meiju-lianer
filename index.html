@@ -3,17 +3,18 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>极速词块闯关</title>
+<title>极速词块闯关 - 英语短句单词学习游戏</title>
+<meta name="description" content="极速词块闯关：中英短句与单词交替闯关的英语学习小游戏，限时答题、连击加分、听音提示，碎片时间练语感。">
 <style>
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
     body { font-family: -apple-system, sans-serif; background: #1a202c; color: #fff; height: 100vh; display: flex; flex-direction: column; overflow: hidden; touch-action: manipulation; }
-    .top-bar { padding: 20px; display: flex; justify-content: space-between; align-items: center; font-size: 16px; font-weight: bold; }
+    .top-bar { padding: 20px; display: flex; justify-content: space-between; align-items: center; font-size: 16px; font-weight: bold; flex-shrink: 0; }
     .score { color: #f6e05e; }
     .level { color: #63b3ed; }
-    .timer-bg { width: 100%; height: 6px; background: #2d3748; }
+    .timer-bg { width: 100%; height: 6px; background: #2d3748; flex-shrink: 0; }
     .timer-fill { height: 100%; background: #48bb78; width: 100%; transition: width 0.1s linear; }
 
-    .game-area { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 20px; text-align: center; }
+    .game-area { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 20px; text-align: center; min-height: 0; }
     .question-cn { font-size: 32px; font-weight: 800; margin-bottom: 15px; line-height: 1.4; color: #e2e8f0; }
 
     .hint-section { height: 60px; display: flex; flex-direction: column; justify-content: center; align-items: center; margin-bottom: 10px; }
@@ -31,7 +32,11 @@
     .combo { position: absolute; top: 30%; font-size: 40px; font-weight: 900; color: #f6e05e; opacity: 0; pointer-events: none; transform: scale(0.5); transition: all 0.3s; text-shadow: 0 4px 12px rgba(0,0,0,0.5); z-index: 5; }
     .combo.show { opacity: 1; transform: scale(1.2) translateY(-20px); }
 
-    .overlay { position: absolute; inset: 0; background: rgba(26,32,44,0.95); display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 20px; z-index: 10; text-align: center; backdrop-filter: blur(5px); }
+    /* 底部横幅广告区 */
+    .ad-banner { flex-shrink: 0; width: 100%; min-height: 50px; background: #171c26; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+    .ad-banner.hidden { display: none; }
+
+    .overlay { position: absolute; inset: 0; background: rgba(26,32,44,0.95); display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 20px; z-index: 10; text-align: center; backdrop-filter: blur(5px); overflow-y: auto; }
     .overlay.hidden { display: none; }
     .overlay h1 { font-size: 32px; margin-bottom: 10px; color: #f6e05e; }
     .overlay p { font-size: 16px; color: #a0aec0; margin-bottom: 30px; line-height: 1.6; }
@@ -50,6 +55,11 @@
     .input-box { width: 100%; padding: 14px; border: 2px solid #e2e8f0; border-radius: 10px; margin-bottom: 15px; font-size: 16px; text-align: center; outline: none; font-weight: bold; }
     .input-box:focus { border-color: #e94560; }
     .link-btn { background: none; border: none; color: #94a3b8; margin-top: 14px; font-size: 14px; cursor: pointer; text-decoration: underline; }
+
+    /* 结束页广告容器 */
+    .ad-gameover { width: 100%; max-width: 340px; min-height: 60px; margin: 16px 0 20px 0; }
+    .footer-link { margin-top: 18px; font-size: 12px; color: #4a5568; }
+    .footer-link a { color: #63b3ed; text-decoration: none; }
 </style>
 </head>
 <body>
@@ -72,15 +82,21 @@
         <div class="options" id="ui-options"></div>
     </div>
 
+    <!-- 底部横幅广告位（游戏进行时可见） -->
+    <div class="ad-banner" id="ad-banner"></div>
+
     <div class="overlay" id="start-screen">
         <h1>⚡️ 极速词块</h1>
         <p>短句与单词交替出现。<br>遇到不会的？点击提示听发音！</p>
         <button class="btn-main" onclick="startGame()">开始闯关</button>
+        <div class="footer-link"><a href="privacy.html" target="_blank">隐私政策</a></div>
     </div>
 
     <div class="overlay hidden" id="gameover-screen">
         <h1>游戏结束</h1>
-        <p>你的最终得分：<span id="final-score" style="color:#f6e05e; font-size:24px;">0</span> 分</p>
+        <p style="margin-bottom:12px;">你的最终得分：<span id="final-score" style="color:#f6e05e; font-size:24px;">0</span> 分</p>
+        <!-- 结束页广告位 -->
+        <div class="ad-gameover" id="ad-gameover"></div>
         <button class="btn-main" onclick="restartGame()">再来一次</button>
     </div>
 
@@ -104,7 +120,38 @@
     </div>
 
     <script>
-        // ================= 核心题库（已去重） =================
+        // ================= 广告配置（审核通过后改这里） =================
+        const AD_CONFIG = {
+            enabled: false,                                  // ← 审核通过后改为 true
+            client: "ca-pub-0000000000000000",               // ← 替换为你的 AdSense 发布商 ID
+            bannerSlot: "1111111111",                        // ← 底部横幅广告单元 ID
+            gameoverSlot: "2222222222"                       // ← 结束页广告单元 ID
+        };
+
+        function loadAdSenseScript() {
+            if (!AD_CONFIG.enabled) return;
+            const s = document.createElement("script");
+            s.async = true;
+            s.src = "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=" + AD_CONFIG.client;
+            s.crossOrigin = "anonymous";
+            document.head.appendChild(s);
+        }
+
+        function renderAdUnit(containerId, slot) {
+            if (!AD_CONFIG.enabled) return;
+            const el = document.getElementById(containerId);
+            if (!el) return;
+            el.innerHTML =
+                '<ins class="adsbygoogle" style="display:block;width:100%" ' +
+                'data-ad-client="' + AD_CONFIG.client + '" ' +
+                'data-ad-slot="' + slot + '" ' +
+                'data-ad-format="auto" data-full-width-responsive="true"></ins>';
+            try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch (e) {}
+        }
+
+        loadAdSenseScript();
+
+        // ================= 核心题库 =================
         const rawSentences = [
             ["我想点这个", "I'd like to order this"],["我不知道去哪", "I have no idea where to go"],["你能帮我一下吗", "Can you help me with this"],
             ["你是什么意思", "What do you mean"],["我该去哪里", "Where should I visit"],["现在几点了", "What time is it now"],
@@ -125,7 +172,6 @@
             ["可以帮我拍张照吗", "Can you take a photo for me"],["我看不懂这个", "I can't read this"],["这里可以停车吗", "Can I park here"]
         ];
 
-        // 词库：watch 只保留"手表"、look 给"看"；clean 给"干净的"、clean up 给"打扫"；work 只留一个
         const rawWords = [
             ["水", "water"],["咖啡", "coffee"],["食物", "food"],["钱", "money"],["时间", "time"],["工作", "work"],["家", "home"],["手机", "phone"],
             ["朋友", "friend"],["城市", "city"],["酒店", "hotel"],["机场", "airport"],["护照", "passport"],["票", "ticket"],["行李", "luggage"],
@@ -172,6 +218,7 @@
         let isSentenceTurn = true;
         let hintUsed = false;
         let paywallShownThisSession = false;
+        let gameoverAdRendered = false;
 
         let sentencePool = [];
         let wordPool = [];
@@ -228,7 +275,6 @@
             if (bgmInterval) { clearInterval(bgmInterval); bgmInterval = null; }
         }
 
-        // 语音播报时临时静音 BGM，播完恢复
         function pauseBGM() { bgmPaused = true; }
         function resumeBGM() { bgmPaused = false; }
 
@@ -262,6 +308,11 @@
             shuffleArray(sentencePool);
             shuffleArray(wordPool);
 
+            // 底部横幅广告（游戏进行时显示）
+            if (AD_CONFIG.enabled) {
+                renderAdUnit("ad-banner", AD_CONFIG.bannerSlot);
+            }
+
             updateUI();
             nextQuestion();
             startTimer();
@@ -275,7 +326,7 @@
                 const now = performance.now();
                 const dt = (now - last) / 1000;
                 last = now;
-                if (document.hidden) return; // 后台不扣时间
+                if (document.hidden) return;
                 timeLeft -= (1.5 + currentLevel * 0.2) * dt;
                 if (timeLeft <= 0) {
                     timeLeft = 0;
@@ -288,11 +339,9 @@
         }
 
         function nextQuestion() {
-            // 等级公式与 60 分付费墙对齐
             currentLevel = Math.floor(currentScore / 60) + 1;
             $("ui-level").textContent = "第 " + currentLevel + " 关";
 
-            // 付费墙：本次会话只弹一次，避免死锁
             if (currentScore >= 60 && !isLocked && !paywallShownThisSession) {
                 paywallShownThisSession = true;
                 pauseGame();
@@ -359,7 +408,6 @@
                 resumeBGM();
             }
 
-            // 保留标点，只遮字母（每个词首字母保留）
             const masked = currentQuestion.en.split(' ').map(w => {
                 let shown = false;
                 return w.replace(/[a-zA-Z]/g, ch => {
@@ -436,13 +484,17 @@
             pauseGame();
             $("final-score").textContent = currentScore;
             $("gameover-screen").classList.remove("hidden");
+
+            // 结束页广告（每次结束渲染一次）
+            if (AD_CONFIG.enabled) {
+                renderAdUnit("ad-gameover", AD_CONFIG.gameoverSlot);
+            }
         }
 
         function restartGame() {
             startGame();
         }
 
-        // ⚠️ 演示用明文激活码。正式收费请挪到服务端校验（Cloudflare Worker + KV 几行即可）
         function checkCode() {
             const code = document.getElementById("code-input").value.trim();
             if (code === "VIP888") {
@@ -459,7 +511,6 @@
             }
         }
 
-        // 付费墙出口：关闭弹窗，继续本次游戏（本次会话不再弹墙）
         function closePaywall() {
             $("paywall-screen").classList.add("hidden");
             timeLeft = 100;
